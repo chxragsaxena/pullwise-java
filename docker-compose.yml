@@ -1,0 +1,65 @@
+# Setup: cp .env.example .env, set its secrets, then docker compose up -d --build.
+# The API is then on http://localhost:8080; the frontend's dev server proxies to it unchanged.
+
+name: pullwise
+
+services:
+  # One PostgreSQL with pgvector: the backend uses the public schema, the knowledge service its own.
+  db:
+    image: pgvector/pgvector:pg18
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: pullwise
+      POSTGRES_DB: pullwise
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pullwise -d pullwise"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  knowledge:
+    build:
+      context: .
+      dockerfile: knowledge/Dockerfile
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgres://pullwise:${POSTGRES_PASSWORD}@db:5432/pullwise?sslmode=disable
+      DATABASE_SCHEMA: knowledge
+      COHERE_API_KEY: ${COHERE_API_KEY:?Set COHERE_API_KEY in .env}
+      JWT_SECRET: ${KNOWLEDGE_JWT_SECRET:?Set KNOWLEDGE_JWT_SECRET in .env}
+      ADDR: ":8081"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgres://pullwise:${POSTGRES_PASSWORD}@db:5432/pullwise?sslmode=disable
+      ADDR: ":8080"
+      GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      CLAUDE_MODEL: ${CLAUDE_MODEL:-}
+      GITHUB_OAUTH_CLIENT_ID: ${GITHUB_OAUTH_CLIENT_ID:-}
+      GITHUB_OAUTH_CLIENT_SECRET: ${GITHUB_OAUTH_CLIENT_SECRET:-}
+      SESSION_SECRET: ${SESSION_SECRET:-}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:5173}
+      KNOWLEDGE_URL: http://knowledge:8081
+      KNOWLEDGE_JWT_SECRET: ${KNOWLEDGE_JWT_SECRET}
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+      knowledge:
+        condition: service_started
+
+volumes:
+  pgdata:

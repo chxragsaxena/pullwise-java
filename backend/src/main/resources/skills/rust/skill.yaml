@@ -1,0 +1,26 @@
+id: rust
+name: Rust
+version: 1
+languages: [rust]
+description: >
+  Rust-specific correctness: error handling, unsafe code and locks in async
+  code. Judged by the AI pass, which must quote the code it is pointing at.
+
+checks:
+  - id: unwrap-on-fallible
+    title: unwrap or expect on a value that can fail, outside tests
+    kind: ai
+    severity: medium
+    lesson: error-handling
+
+  - id: unjustified-unsafe
+    title: An unsafe block with no stated reason it is sound
+    kind: ai
+    severity: high
+    lesson: unsafe-code
+
+  - id: lock-held-across-await
+    title: A mutex guard is held across an .await
+    kind: ai
+    severity: high
+    lesson: async-locks

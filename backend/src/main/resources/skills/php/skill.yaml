@@ -1,0 +1,26 @@
+id: php
+name: PHP
+version: 1
+languages: [php]
+description: >
+  PHP-specific safety and correctness: SQL, type juggling and output
+  escaping. Judged by the AI pass, which must quote the code it is pointing at.
+
+checks:
+  - id: sql-built-from-strings
+    title: SQL is built by concatenating or interpolating request data
+    kind: ai
+    severity: high
+    lesson: sql-injection
+
+  - id: loose-comparison
+    title: Loose comparison (== or !=) on values whose types can differ
+    kind: ai
+    severity: medium
+    lesson: type-juggling
+
+  - id: unescaped-output
+    title: Request data is echoed into HTML without escaping
+    kind: ai
+    severity: high
+    lesson: output-escaping

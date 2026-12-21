@@ -1,0 +1,27 @@
+id: ruby
+name: Ruby
+version: 1
+languages: [ruby]
+description: >
+  Ruby-specific correctness and safety: rescue clauses, database access in
+  loops and SQL built from strings. Judged by the AI pass, which must quote
+  the code it is pointing at.
+
+checks:
+  - id: rescue-too-broad
+    title: rescue catches Exception or everything, and hides the error
+    kind: ai
+    severity: medium
+    lesson: rescue
+
+  - id: n-plus-one-query
+    title: A database query runs once per item inside a loop
+    kind: ai
+    severity: medium
+    lesson: n-plus-one
+
+  - id: sql-string-interpolation
+    title: SQL is built by interpolating values into a string
+    kind: ai
+    severity: high
+    lesson: sql-injection

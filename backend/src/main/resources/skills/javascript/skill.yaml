@@ -1,0 +1,27 @@
+id: javascript
+name: JavaScript
+version: 1
+languages: [javascript]
+description: >
+  JavaScript-specific correctness and safety: promise handling, equality
+  coercion and DOM injection. Judged by the AI pass, which must quote the
+  code it is pointing at.
+
+checks:
+  - id: unhandled-promise
+    title: A promise is started and its failure is never handled
+    kind: ai
+    severity: high
+    lesson: unhandled-promise
+
+  - id: loose-equality
+    title: Loose equality (==) compares values of different types
+    kind: ai
+    severity: medium
+    lesson: loose-equality
+
+  - id: injection-sink
+    title: Untrusted data reaches innerHTML, document.write or eval
+    kind: ai
+    severity: high
+    lesson: injection-sinks

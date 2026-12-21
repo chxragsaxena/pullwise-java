@@ -1,0 +1,26 @@
+id: kotlin
+name: Kotlin
+version: 1
+languages: [kotlin]
+description: >
+  Kotlin-specific correctness: null safety and coroutines. Judged by the AI
+  pass, which must quote the code it is pointing at.
+
+checks:
+  - id: non-null-assertion
+    title: The !! operator is used on a value that can be null
+    kind: ai
+    severity: medium
+    lesson: null-safety
+
+  - id: global-scope-coroutine
+    title: A coroutine is launched in GlobalScope, outside any lifecycle
+    kind: ai
+    severity: medium
+    lesson: structured-concurrency
+
+  - id: blocking-in-coroutine
+    title: A blocking call runs inside a coroutine on a shared dispatcher
+    kind: ai
+    severity: high
+    lesson: blocking-in-coroutines

@@ -1,0 +1,26 @@
+id: java
+name: Java
+version: 1
+languages: [java]
+description: >
+  Java-specific correctness: resource cleanup, object equality and exception
+  handling. Judged by the AI pass, which must quote the code it is pointing at.
+
+checks:
+  - id: resource-not-closed
+    title: A stream, connection or reader is opened without try-with-resources
+    kind: ai
+    severity: medium
+    lesson: try-with-resources
+
+  - id: string-identity-comparison
+    title: Strings or boxed values are compared with == instead of equals
+    kind: ai
+    severity: high
+    lesson: equality
+
+  - id: swallowed-exception
+    title: An exception is caught and ignored
+    kind: ai
+    severity: medium
+    lesson: exceptions

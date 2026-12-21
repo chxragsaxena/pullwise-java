@@ -1,0 +1,26 @@
+id: csharp
+name: C#
+version: 1
+languages: [csharp]
+description: >
+  C#-specific correctness: async methods and resource cleanup. Judged by the
+  AI pass, which must quote the code it is pointing at.
+
+checks:
+  - id: async-void
+    title: An async method returns void instead of Task
+    kind: ai
+    severity: high
+    lesson: async-void
+
+  - id: undisposed-resource
+    title: An IDisposable is created without using or Dispose
+    kind: ai
+    severity: medium
+    lesson: disposable
+
+  - id: blocking-on-async
+    title: Task.Result or .Wait() blocks on asynchronous work
+    kind: ai
+    severity: high
+    lesson: blocking-on-async

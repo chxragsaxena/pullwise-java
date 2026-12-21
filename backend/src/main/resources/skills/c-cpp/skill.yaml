@@ -1,0 +1,27 @@
+id: c-cpp
+name: C and C++
+version: 1
+languages: [c, cpp]
+description: >
+  C and C++ memory safety: buffer bounds, manual memory management and
+  destructors. Judged by the AI pass, which must quote the code it is
+  pointing at.
+
+checks:
+  - id: unchecked-buffer-copy
+    title: Data is copied into a fixed buffer without a length check
+    kind: ai
+    severity: critical
+    lesson: buffer-safety
+
+  - id: manual-memory-management
+    title: Memory from new or malloc is owned by a raw pointer and freed by hand
+    kind: ai
+    severity: medium
+    lesson: ownership
+
+  - id: missing-virtual-destructor
+    title: A base class with virtual functions has no virtual destructor
+    kind: ai
+    severity: high
+    lesson: virtual-destructors

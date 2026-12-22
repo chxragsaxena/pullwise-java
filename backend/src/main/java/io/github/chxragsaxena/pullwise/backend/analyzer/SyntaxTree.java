@@ -7,6 +7,7 @@ import org.treesitter.TSLanguage;
 import org.treesitter.TSNode;
 import org.treesitter.TSParser;
 import org.treesitter.TSTree;
+import org.treesitter.TSTreeCursor;
 
 // One parsed source file, with helpers that turn tree-sitter nodes into the fields a Finding needs.
 public class SyntaxTree implements AutoCloseable {
@@ -35,11 +36,28 @@ public class SyntaxTree implements AutoCloseable {
     parser.close();
   }
 
-  // Visits n and every named node below it, parents first.
+  // Visits n and every named node below it, parents first, stepping with a cursor (child-by-index is slow).
   public static void walk(TSNode n, Consumer<TSNode> visit) {
     visit.accept(n);
-    for (int i = 0; i < n.getNamedChildCount(); i++) {
-      walk(n.getNamedChild(i), visit);
+    try (TSTreeCursor cursor = new TSTreeCursor(n)) {
+      if (!cursor.gotoFirstChild()) {
+        return;
+      }
+      while (true) {
+        TSNode current = cursor.currentNode();
+        if (current.isNamed()) {
+          visit.accept(current);
+        }
+        if (cursor.gotoFirstChild()) {
+          continue;
+        }
+        // No children: move to the next sibling, climbing up until there is one.
+        while (!cursor.gotoNextSibling()) {
+          if (!cursor.gotoParent()) {
+            return;
+          }
+        }
+      }
     }
   }
 
